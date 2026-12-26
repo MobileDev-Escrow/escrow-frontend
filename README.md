@@ -1,41 +1,24 @@
-# SafeShip Escrow — Flutter app
+# SafeShip Escrow
 
-Client app for the SafeShip escrow marketplace (buyer + seller), mobile and web.
+SafeShip is a Flutter app for people who buy and sell through social media. Sellers can verify that payment is held before shipping. Buyers can inspect the item before releasing payment.
 
-## Layout
+**All payments are simulated.** SafeShip uses Chapa in test mode. No real money changes hands.
 
-```
-design/        wireframes (source of truth for every screen)
-milestones/    one folder per milestone, one markdown file per issue
-```
+## How it works
 
-The issues in `milestones/` are also on the repo's Issues tab, grouped into
-milestones M1-M4. Pull your track's issues, work them, push on a branch and
-open a PR.
+1. The seller enters the item description, condition, and price. The buyer accepts the terms.
+2. The buyer makes a test payment. Once the app confirms payment is held, the seller ships the item and uploads a photo of the shipping receipt.
+3. The buyer confirms delivery, then has 24 hours to inspect the item, release payment, or report a problem.
 
-## Backend
+If the timer expires, payment stays on hold until the buyer acts. If the buyer reports a problem, both parties must confirm whether to release or refund the payment.
 
-REST API lives in the [escrow-backend](../escrow-backend) repo (Django + DRF).
-Run it on port 8000, dev OTP is printed in the backend log.
+## Run locally
 
-## Running the app
+The app is under development. The `main` branch currently opens Flutter’s starter screen.
 
-```
+From the project root, use Flutter with Dart `^3.14.3` and run:
+
+```sh
 flutter pub get
-flutter run --dart-define=API_BASE=http://localhost:8000
+flutter run
 ```
-
-Android emulator uses `http://10.0.2.2:8000` by default.
-Demo accounts, password `pass1234`:
-seller `+251911111111` · buyer `+251922222222`
-
-## Tracks (6 people)
-
-| Track | Area |
-|---|---|
-| A | Foundation & auth |
-| B | Buyer payment |
-| C | Buyer delivery & release |
-| D | Seller flow |
-| E | Shared screens |
-| F | QA & release |
