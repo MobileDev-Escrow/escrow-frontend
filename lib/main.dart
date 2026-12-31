@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'api.dart';
 import 'deal_router.dart';
+import 'screens/deals/deals_list_screen.dart';
 import 'session.dart';
 import 'theme.dart';
 
@@ -33,10 +33,7 @@ class EscrowApp extends StatelessWidget {
               title: 'SMS verification',
               issue: 7,
             ),
-        '/home': (_) => const RoutePlaceholder(
-              title: 'Deals list',
-              issue: 10,
-            ),
+        '/home': (_) => const DealsListScreen(),
         '/deals/new': (_) => const RoutePlaceholder(
               title: 'Create record',
               issue: 22,
