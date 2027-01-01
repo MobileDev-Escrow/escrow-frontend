@@ -4,6 +4,7 @@ import 'models.dart';
 import 'session.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'screens/deals/buyer_paid_awaiting_screen.dart';
 import 'screens/deals/buyer_payment_failed_screen.dart';
 
 /// One entry point for every deal detail screen. Which page you get is a
@@ -116,10 +117,7 @@ class _DealRouterState extends State<DealRouter> {
       case Deal.STATUS_PAYMENT_FAILED:
         return BuyerPaymentFailedScreen(deal: deal, onRefresh: _load);
       case Deal.STATUS_PAID:
-        return const ScreenPlaceholder(
-          title: 'Buyer - paid, awaiting shipment',
-          issue: 14,
-        );
+        return BuyerPaidAwaitingScreen(deal: deal, onRefresh: _load);
       case Deal.STATUS_SHIPPED:
         return const ScreenPlaceholder(
           title: 'Buyer - shipped',
