@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'deal_router.dart';
+import 'screens/auth/login_screen.dart';
 import 'screens/deals/deals_list_screen.dart';
 import 'session.dart';
 import 'theme.dart';
@@ -25,10 +26,7 @@ class EscrowApp extends StatelessWidget {
       theme: AppTheme.light,
       initialRoute: Session.instance.loggedIn ? '/home' : '/login',
       routes: {
-        '/login': (_) => const RoutePlaceholder(
-              title: 'Login',
-              issue: 6,
-            ),
+        '/login': (_) => const LoginScreen(),
         '/otp': (ctx) => const RoutePlaceholder(
               title: 'SMS verification',
               issue: 7,
