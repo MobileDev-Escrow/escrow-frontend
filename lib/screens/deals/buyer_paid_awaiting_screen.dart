@@ -23,74 +23,92 @@ class BuyerPaidAwaitingScreen extends StatelessWidget {
     return null;
   }
 
-  String get _countdown {
-    final raw = deal.expiresAt;
-    if (raw == null || raw.isEmpty) return '';
-    final end = DateTime.tryParse(raw);
-    if (end == null) return '';
-    final diff = end.difference(DateTime.now());
-    if (diff.isNegative) return 'Auto-release due now.';
-    final h = diff.inHours;
-    final m = diff.inMinutes % 60;
-    return 'Auto-release in ${h}h ${m}m';
-  }
+  Widget _detail(String label, String value) => Row(
+    children: [
+      Text(label, style: const TextStyle(color: AppColors.inkSoft)),
+      const SizedBox(width: 16),
+      Expanded(
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+    ],
+  );
 
   void _receipt(BuildContext context) {
-    final paid = _paidAt;
+    final paid = DateTime.tryParse(_paidAt ?? '')?.toLocal();
+    final format = MaterialLocalizations.of(context);
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Payment receipt'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              deal.title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.ink,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.receipt_long_outlined,
+                color: Color(0xff147468),
+                size: 32,
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Paid ${deal.amountLabel}',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+              const SizedBox(height: 12),
+              const Text(
+                'Payment receipt',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Via Chapa · Record #${deal.id}',
-              style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
-            ),
-            if (paid != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                deal.amountLabel,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xff123943),
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
-                'Received ${paid.replaceAll('T', ' ').split('.').first}',
-                style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
+                deal.title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.inkSoft),
+              ),
+              const Divider(height: 40),
+              _detail('Record', '#${deal.id}'),
+              const SizedBox(height: 14),
+              _detail('Method', 'Chapa'),
+              if (paid != null) ...[
+                const SizedBox(height: 14),
+                _detail(
+                  'Paid on',
+                  '${format.formatMediumDate(paid)} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(paid))}',
+                ),
+              ],
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: SecondaryButton(
+                  label: 'Close',
+                  dark: true,
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
               ),
             ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
           ),
-        ],
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final paid = _paidAt;
-    final countdown = _countdown;
+    final paid = DateTime.tryParse(_paidAt ?? '')?.toLocal();
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +123,43 @@ class BuyerPaidAwaitingScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const StepRail(activeStep: 2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  for (final step in StepRail.defaultLabels.indexed)
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 5,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(4),
+                              color: step.$1 < 2
+                                  ? const Color(0xff147468)
+                                  : AppColors.line,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            step.$2,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: step.$1 == 1
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: step.$1 < 2
+                                  ? const Color(0xff125c54)
+                                  : AppColors.inkSoft,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: onRefresh,
@@ -113,75 +167,131 @@ class BuyerPaidAwaitingScreen extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                   children: [
-                    InfoCard(
-                      title: 'PAYMENT RECEIVED',
+                    const Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: Color(0xffe4f5f0),
+                          foregroundColor: Color(0xff147468),
+                          child: Icon(Icons.local_shipping_outlined),
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Awaiting shipment',
+                                style: TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: const Color(0xff123943),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.lock_outline,
+                                size: 16,
+                                color: Color(0xff98ead7),
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'Held in escrow',
+                                style: TextStyle(
+                                  color: Color(0xff98ead7),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
                           Text(
-                            'Paid ${deal.amountLabel}',
+                            deal.amountLabel,
                             style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.ink,
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          InfoLine(
-                            paid != null
-                                ? 'Received ${paid.split('T').first} · funds held in escrow'
-                                : 'Funds held in escrow until you confirm inspection',
-                          ),
-                          InfoLine(
-                            'Seller: ${deal.sellerPhone.isNotEmpty
-                                ? deal.sellerPhone
-                                : deal.sellerId != null
-                                ? '#${deal.sellerId}'
-                                : 'Unavailable'}',
-                          ),
-                          InfoLine('Record #${deal.id} · ${deal.title}'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const InfoCard(
-                      title: 'WAITING FOR SHIPMENT',
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          InfoLine(
-                            'The seller now has to pack your item and ship it, attaching a photo of the parcel as shipping proof.',
-                          ),
-                          InfoLine(
-                            'Once tracking is added you will be asked to inspect the parcel and confirm delivery.',
-                          ),
-                          InfoLine(
-                            'Funds stay locked in escrow until inspection is done.',
+                          const Divider(height: 28, color: Color(0xff396069)),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  deal.title,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '#${deal.id}',
+                                style: const TextStyle(
+                                  color: Color(0xffc6dcdc),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    if (countdown.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    if (paid != null) ...[
+                      _detail(
+                        'Paid on',
+                        MaterialLocalizations.of(context)
+                            .formatMediumDate(paid),
+                      ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.schedule,
-                            size: 16,
-                            color: AppColors.placeholder,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            countdown,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                    ],
+                    _detail(
+                      'Seller',
+                      deal.sellerPhone.isNotEmpty
+                          ? deal.sellerPhone
+                          : deal.sellerId != null
+                          ? '#${deal.sellerId}'
+                          : 'Unavailable',
+                    ),
+
+                    const Divider(height: 40),
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.schedule,
+                          size: 20,
+                          color: AppColors.inkSoft,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '24h to inspect after you confirm delivery.',
+                            style: TextStyle(
+                              fontSize: 14,
+                              height: 1.5,
                               color: AppColors.inkSoft,
                             ),
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
